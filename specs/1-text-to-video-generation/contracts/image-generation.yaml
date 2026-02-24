@@ -1,0 +1,137 @@
+openapi: 3.0.0
+info:
+  title: Image Generation API
+  description: API for generating images from scene parameters
+  version: 1.0.0
+paths:
+  /api/image-gen:
+    post:
+      summary: Initiate image generation from scene parameters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prompt:
+                  type: string
+                  description: Scene description or parameters for image generation
+                  example: "A futuristic cityscape with towering skyscrapers under a purple sunset, flying cars moving along predefined paths, neon lights reflecting off wet streets."
+                n:
+                  type: integer
+                  description: Number of images to generate
+                  default: 1
+                size:
+                  type: string
+                  description: Dimensions of the generated image
+                  default: "1024*1024"
+                  example: "1024*1024"
+              required:
+                - prompt
+      responses:
+        '200':
+          description: Image generation initiated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [success, error]
+                    example: success
+                  taskId:
+                    type: string
+                    description: Task ID for tracking generation progress
+                    example: "img-task-xyz"
+                  message:
+                    type: string
+                    example: "Image generation initiated"
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string
+  /api/image-gen/{taskId}:
+    get:
+      summary: Get image generation status and result
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          description: Task ID returned from the initial image generation request
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Image generation status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [success, error]
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      taskId:
+                        type: string
+                        example: "img-task-xyz"
+                      taskStatus:
+                        type: string
+                        enum: [PENDING, SUCCEEDED, FAILED]
+                        example: "SUCCEEDED"
+                      url:
+                        type: string
+                        description: URL of the generated image (only when status is SUCCEEDED)
+                        example: "https://example.com/generated-image.png"
+                      message:
+                        type: string
+                        description: Error message (only when status is FAILED)
+        '400':
+          description: Invalid task ID
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string

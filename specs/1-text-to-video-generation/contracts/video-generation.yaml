@@ -1,0 +1,143 @@
+openapi: 3.0.0
+info:
+  title: Video Generation API
+  description: API for generating videos from images
+  version: 1.0.0
+paths:
+  /api/video-gen:
+    post:
+      summary: Initiate video generation from start and end images
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                startImage:
+                  type: string
+                  description: Base64 encoded start image data
+                  example: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA..."
+                endImage:
+                  type: string
+                  description: Base64 encoded end image data
+                  example: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA..."
+                prompt:
+                  type: string
+                  description: Prompt for video generation
+                  example: "A futuristic cityscape with flying cars transitioning smoothly"
+                resolution:
+                  type: string
+                  description: Video resolution
+                  default: "480P"
+                  example: "480P"
+              required:
+                - startImage
+                - endImage
+                - prompt
+      responses:
+        '200':
+          description: Video generation initiated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [success, error]
+                    example: success
+                  taskId:
+                    type: string
+                    description: Task ID for tracking generation progress
+                    example: "vid-task-xyz"
+                  message:
+                    type: string
+                    example: "Video generation initiated"
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string
+  /api/video-gen/{taskId}:
+    get:
+      summary: Get video generation status and result
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          description: Task ID returned from the initial video generation request
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Video generation status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [success, error]
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      taskId:
+                        type: string
+                        example: "vid-task-xyz"
+                      taskStatus:
+                        type: string
+                        enum: [PENDING, SUCCEEDED, FAILED]
+                        example: "SUCCEEDED"
+                      videoUrl:
+                        type: string
+                        description: URL of the generated video (only when status is SUCCEEDED)
+                        example: "https://example.com/generated-video.mp4"
+                      message:
+                        type: string
+                        description: Error message (only when status is FAILED)
+        '400':
+          description: Invalid task ID
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string

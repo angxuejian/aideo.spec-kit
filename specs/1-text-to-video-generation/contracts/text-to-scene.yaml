@@ -1,0 +1,89 @@
+openapi: 3.0.0
+info:
+  title: Text to Scene Parameters API
+  description: API for converting text descriptions to structured scene parameters
+  version: 1.0.0
+paths:
+  /api/text-to-scene:
+    post:
+      summary: Generate scene parameters from text description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  description: User-provided text description
+                  example: "A futuristic cityscape at sunset with flying cars"
+              required:
+                - text
+      responses:
+        '200':
+          description: Successfully generated scene parameters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [success, error]
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: "scene-params-xyz"
+                      sceneDescription:
+                        type: string
+                        example: "A futuristic cityscape with towering skyscrapers under a purple sunset, flying cars moving along predefined paths, neon lights reflecting off wet streets."
+                      cameraParameters:
+                        type: object
+                        properties:
+                          angle:
+                            type: string
+                            example: "wide shot"
+                          focus:
+                            type: string
+                            example: "foreground"
+                          movement:
+                            type: string
+                            example: "panning"
+                      actions:
+                        type: array
+                        items:
+                          type: string
+                        example: ["flying cars traverse the city", "neon lights illuminate buildings"]
+                      behaviors:
+                        type: array
+                        items:
+                          type: string
+                        example: ["cars follow traffic patterns", "lights pulse rhythmically"]
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [error]
+                  message:
+                    type: string
